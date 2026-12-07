@@ -1,0 +1,23 @@
+name: Audit 2026 league scoring settings
+on:
+  push:
+    branches: ['audit/league-end-weeks-20261207']
+permissions:
+  contents: read
+jobs:
+  settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read public Sleeper league settings
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json
+          url = 'https://api.sleeper.app/v1/user/1100887324210114560/leagues/nfl/2026'
+          with urllib.request.urlopen(url, timeout=30) as r:
+              leagues = json.load(r)
+          for l in sorted(leagues, key=lambda x: x['name'].lower()):
+              if l.get('total_rosters') == 4:
+                  print('LEAGUE_SETTINGS ' + json.dumps({'name': l['name'], 'id': l['league_id'], 'status': l.get('status'), 'settings': l.get('settings', {})}, separators=(',', ':')))
+          PY
